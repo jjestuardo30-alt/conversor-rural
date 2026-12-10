@@ -20,6 +20,10 @@ LENA_POR_TRONCO = 2
 lena_total = 0
 
 
+# Indica si el carrito esta dentro de la tienda
+en_tienda = False
+
+
 # Redondea un numero a dos decimales
 def redondear(valor):
     return Math.round(valor * 100) / 100
@@ -32,7 +36,7 @@ def calcular_lena(cantidad, lena_por_unidad):
 
 # Muestra el menu principal y devuelve la opcion elegida
 def mostrar_menu():
-    game.show_long_text("MERCADO DE TRUEQUE\n\n1. Gallina\n2. Patatas (kg)\n3. Cabra\n4. Huevos\n5. Caballo\n0. Salir", DialogLayout.FULL)
+    game.show_long_text("TIENDA DEL PUEBLO\nTienes " + str(lena_total) + " kg de lena\n\n1. Gallina\n2. Patatas (kg)\n3. Cabra\n4. Huevos\n5. Caballo\n0. Salir de la tienda", DialogLayout.FULL)
     return game.ask_for_number("Elige una opcion (0-5)", 1)
 
 
@@ -49,16 +53,22 @@ def pedir_cantidad(nombre_producto, solo_enteros):
 
 
 
-# Hace el intercambio de un producto y muestra el resultado
+# Hace el intercambio de un producto si hay lena suficiente
 def hacer_intercambio(nombre_producto, lena_por_unidad, solo_enteros):
+    global lena_total
     cantidad = pedir_cantidad(nombre_producto, solo_enteros)
     if cantidad > 0:
         lena = calcular_lena(cantidad, lena_por_unidad)
-        game.splash(str(cantidad) + " " + nombre_producto, "= " + str(lena) + " kg de lena")
+        if lena > lena_total:
+            game.splash("Te falta lena!", "Necesitas " + str(lena) + " kg")
+        else:
+            lena_total = redondear(lena_total - lena)
+            info.set_score(lena_total)
+            game.splash(str(cantidad) + " " + nombre_producto, "= " + str(lena) + " kg de lena")
 
 
-# Bucle del mercado: se repite hasta que el usuario elige salir
-def ejecutar_mercado():
+# Menu de la tienda: se repite hasta que el usuario elige salir
+def abrir_tienda():
     salir = False
     while not salir:
         opcion = mostrar_menu()
@@ -76,8 +86,6 @@ def ejecutar_mercado():
             salir = True
         else:
             game.splash("Opcion no valida", "Elige de 0 a 5")
-    game.splash("Adios!", "Gracias por venir")
-    game.over(True)
 
 
 # Crea el carrito que maneja el jugador
@@ -107,6 +115,15 @@ def recoger_tronco(carrito, tronco):
     info.set_score(lena_total)
     tronco.set_position(randint(10, 110), randint(10, 110))
 
+# Al llegar a la tienda: abre el menu y despues aparta el carrito
+def entrar_tienda(carrito, tienda):
+    global en_tienda
+    if not en_tienda:
+        en_tienda = True
+        abrir_tienda()
+        carrito.set_position(20, 60)
+        en_tienda = False    
+
 # Prepara la pantalla y los personajes del juego
 def iniciar_juego():
     scene.set_background_color(7)
@@ -118,6 +135,7 @@ def iniciar_juego():
         crear_tronco()
     info.set_score(0)
     sprites.on_overlap(SpriteKind.player, SpriteKind.food, recoger_tronco)
+    sprites.on_overlap(SpriteKind.player, SpriteKind.Tienda, entrar_tienda)
 
 
 iniciar_juego()

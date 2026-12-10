@@ -14,6 +14,8 @@ let LENA_CABALLO = 12
 let LENA_POR_TRONCO = 2
 //  Kilos de lena que lleva el carrito
 let lena_total = 0
+//  Indica si el carrito esta dentro de la tienda
+let en_tienda = false
 //  Redondea un numero a dos decimales
 function redondear(valor: number): number {
     return Math.round(valor * 100) / 100
@@ -26,14 +28,15 @@ function calcular_lena(cantidad: number, lena_por_unidad: number): number {
 
 //  Muestra el menu principal y devuelve la opcion elegida
 function mostrar_menu(): number {
-    game.showLongText(`MERCADO DE TRUEQUE
+    game.showLongText(`TIENDA DEL PUEBLO
+Tienes ` + ("" + lena_total) + ` kg de lena
 
 1. Gallina
 2. Patatas (kg)
 3. Cabra
 4. Huevos
 5. Caballo
-0. Salir`, DialogLayout.Full)
+0. Salir de la tienda`, DialogLayout.Full)
     return game.askForNumber("Elige una opcion (0-5)", 1)
 }
 
@@ -53,19 +56,27 @@ function pedir_cantidad(nombre_producto: string, solo_enteros: boolean): number 
     return cantidad
 }
 
-//  Hace el intercambio de un producto y muestra el resultado
+//  Hace el intercambio de un producto si hay lena suficiente
 function hacer_intercambio(nombre_producto: string, lena_por_unidad: number, solo_enteros: boolean) {
     let lena: number;
+    
     let cantidad = pedir_cantidad(nombre_producto, solo_enteros)
     if (cantidad > 0) {
         lena = calcular_lena(cantidad, lena_por_unidad)
-        game.splash("" + cantidad + " " + nombre_producto, "= " + ("" + lena) + " kg de lena")
+        if (lena > lena_total) {
+            game.splash("Te falta lena!", "Necesitas " + ("" + lena) + " kg")
+        } else {
+            lena_total = redondear(lena_total - lena)
+            info.setScore(lena_total)
+            game.splash("" + cantidad + " " + nombre_producto, "= " + ("" + lena) + " kg de lena")
+        }
+        
     }
     
 }
 
-//  Bucle del mercado: se repite hasta que el usuario elige salir
-function ejecutar_mercado() {
+//  Menu de la tienda: se repite hasta que el usuario elige salir
+function abrir_tienda() {
     let opcion: number;
     let salir = false
     while (!salir) {
@@ -87,8 +98,6 @@ function ejecutar_mercado() {
         }
         
     }
-    game.splash("Adios!", "Gracias por venir")
-    game.over(true)
 }
 
 //  Crea el carrito que maneja el jugador
@@ -113,6 +122,7 @@ function crear_tienda() {
 }
 
 //  Al tocar un arbol: suma lena y el arbol aparece en otro sitio
+//  Al llegar a la tienda: abre el menu y despues aparta el carrito
 //  Prepara la pantalla y los personajes del juego
 function iniciar_juego() {
     scene.setBackgroundColor(7)
@@ -129,6 +139,16 @@ function iniciar_juego() {
         lena_total = lena_total + LENA_POR_TRONCO
         info.setScore(lena_total)
         tronco.setPosition(randint(10, 110), randint(10, 110))
+    })
+    sprites.onOverlap(SpriteKind.Player, SpriteKind.Tienda, function entrar_tienda(carrito: Sprite, tienda: Sprite) {
+        
+        if (!en_tienda) {
+            en_tienda = true
+            abrir_tienda()
+            carrito.setPosition(20, 60)
+            en_tienda = false
+        }
+        
     })
 }
 
