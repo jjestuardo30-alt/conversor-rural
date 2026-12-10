@@ -1,5 +1,6 @@
 //  El conversor rural
-//  Calcula cuantos kilos de lena de pino hacen falta para cada producto del pueblo.
+//  Un carrito recoge lena en el bosque y la lleva a la tienda del pueblo,
+//  donde la cambia por productos.
 namespace SpriteKind {
     export const Tienda = SpriteKind.create()
 }
