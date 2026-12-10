@@ -129,7 +129,7 @@ def entrar_tienda(carrito, tienda):
 def iniciar_juego():
     scene.set_background_color(7)
     game.set_dialog_text_color(6)
-    game.splash("El conversor rural", "Recoge lena y ve a la tienda")
+    game.splash("El conversor rural", "Ve a por lena!")
     crear_carrito()
     crear_tienda()
     for i in range(5):

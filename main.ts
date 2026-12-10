@@ -128,7 +128,7 @@ function crear_tienda() {
 function iniciar_juego() {
     scene.setBackgroundColor(7)
     game.setDialogTextColor(6)
-    game.splash("El conversor rural", "Recoge lena y ve a la tienda")
+    game.splash("El conversor rural", "Ve a por lena!")
     crear_carrito()
     crear_tienda()
     for (let i = 0; i < 5; i++) {
