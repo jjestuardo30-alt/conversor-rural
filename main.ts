@@ -10,6 +10,10 @@ let LENA_PATATA = 2 / 1.5
 let LENA_CABRA = 5
 let LENA_HUEVO = 3 / 12
 let LENA_CABALLO = 12
+//  Kilos de lena que da cada arbol recogido
+let LENA_POR_TRONCO = 2
+//  Kilos de lena que lleva el carrito
+let lena_total = 0
 //  Redondea un numero a dos decimales
 function redondear(valor: number): number {
     return Math.round(valor * 100) / 100
@@ -108,6 +112,7 @@ function crear_tienda() {
     tienda.sayText("Tienda")
 }
 
+//  Al tocar un arbol: suma lena y el arbol aparece en otro sitio
 //  Prepara la pantalla y los personajes del juego
 function iniciar_juego() {
     scene.setBackgroundColor(7)
@@ -118,6 +123,13 @@ function iniciar_juego() {
     for (let i = 0; i < 5; i++) {
         crear_tronco()
     }
+    info.setScore(0)
+    sprites.onOverlap(SpriteKind.Player, SpriteKind.Food, function recoger_tronco(carrito: Sprite, tronco: Sprite) {
+        
+        lena_total = lena_total + LENA_POR_TRONCO
+        info.setScore(lena_total)
+        tronco.setPosition(randint(10, 110), randint(10, 110))
+    })
 }
 
 iniciar_juego()

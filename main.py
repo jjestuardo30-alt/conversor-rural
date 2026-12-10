@@ -13,6 +13,12 @@ LENA_CABRA = 5
 LENA_HUEVO = 3 / 12
 LENA_CABALLO = 12
 
+# Kilos de lena que da cada arbol recogido
+LENA_POR_TRONCO = 2
+
+# Kilos de lena que lleva el carrito
+lena_total = 0
+
 
 # Redondea un numero a dos decimales
 def redondear(valor):
@@ -94,7 +100,12 @@ def crear_tienda():
     tienda.set_position(136, 96)
     tienda.say_text("Tienda")
 
-
+# Al tocar un arbol: suma lena y el arbol aparece en otro sitio
+def recoger_tronco(carrito, tronco):
+    global lena_total
+    lena_total = lena_total + LENA_POR_TRONCO
+    info.set_score(lena_total)
+    tronco.set_position(randint(10, 110), randint(10, 110))
 
 # Prepara la pantalla y los personajes del juego
 def iniciar_juego():
@@ -105,6 +116,8 @@ def iniciar_juego():
     crear_tienda()
     for i in range(5):
         crear_tronco()
+    info.set_score(0)
+    sprites.on_overlap(SpriteKind.player, SpriteKind.food, recoger_tronco)
 
 
 iniciar_juego()
