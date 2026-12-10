@@ -1,6 +1,11 @@
 # El conversor rural
 # Calcula cuantos kilos de lena de pino hacen falta para cada producto del pueblo.
 
+@namespace
+class SpriteKind:
+    Tienda = SpriteKind.create()
+
+
 # Kilos de lena que vale una unidad (o un kg) de cada producto
 LENA_GALLINA = 6
 LENA_PATATA = 2 / 1.5
@@ -45,3 +50,61 @@ def hacer_intercambio(nombre_producto, lena_por_unidad, solo_enteros):
         lena = calcular_lena(cantidad, lena_por_unidad)
         game.splash(str(cantidad) + " " + nombre_producto, "= " + str(lena) + " kg de lena")
 
+
+# Bucle del mercado: se repite hasta que el usuario elige salir
+def ejecutar_mercado():
+    salir = False
+    while not salir:
+        opcion = mostrar_menu()
+        if opcion == 1:
+            hacer_intercambio("gallinas", LENA_GALLINA, True)
+        elif opcion == 2:
+            hacer_intercambio("kg patatas", LENA_PATATA, False)
+        elif opcion == 3:
+            hacer_intercambio("cabras", LENA_CABRA, True)
+        elif opcion == 4:
+            hacer_intercambio("huevos", LENA_HUEVO, True)
+        elif opcion == 5:
+            hacer_intercambio("caballos", LENA_CABALLO, True)
+        elif opcion == 0:
+            salir = True
+        else:
+            game.splash("Opcion no valida", "Elige de 0 a 5")
+    game.splash("Adios!", "Gracias por venir")
+    game.over(True)
+
+
+# Crea el carrito que maneja el jugador
+def crear_carrito():
+    carrito = sprites.create(sprites.vehicle.car_red_right, SpriteKind.player)
+    carrito.set_position(20, 60)
+    controller.move_sprite(carrito)
+    carrito.set_stay_in_screen(True)
+
+
+# Crea un arbol de lena en un sitio al azar
+def crear_tronco():
+    tronco = sprites.create(sprites.castle.tree_pine, SpriteKind.food)
+    tronco.set_position(randint(10, 110), randint(10, 110))
+
+
+# Crea la tienda del pueblo en la esquina de abajo a la derecha
+def crear_tienda():
+    tienda = sprites.create(sprites.castle.house_red, SpriteKind.Tienda)
+    tienda.set_position(136, 96)
+    tienda.say_text("Tienda")
+
+
+
+# Prepara la pantalla y los personajes del juego
+def iniciar_juego():
+    scene.set_background_color(7)
+    game.set_dialog_text_color(6)
+    game.splash("El conversor rural", "Recoge lena y ve a la tienda")
+    crear_carrito()
+    crear_tienda()
+    for i in range(5):
+        crear_tronco()
+
+
+iniciar_juego()

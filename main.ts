@@ -1,5 +1,9 @@
 //  El conversor rural
 //  Calcula cuantos kilos de lena de pino hacen falta para cada producto del pueblo.
+namespace SpriteKind {
+    export const Tienda = SpriteKind.create()
+}
+
 //  Kilos de lena que vale una unidad (o un kg) de cada producto
 let LENA_GALLINA = 6
 let LENA_PATATA = 2 / 1.5
@@ -30,7 +34,7 @@ function mostrar_menu(): number {
 }
 
 //  Pide la cantidad (submenu) y devuelve -1 si no es valida
-function pedir_cantidad(nombre_producto: any, solo_enteros: any): number {
+function pedir_cantidad(nombre_producto: string, solo_enteros: boolean): number {
     let cantidad = game.askForNumber("Cantidad de " + nombre_producto + "?", 4)
     if (!(cantidad > 0)) {
         game.splash("Error!", "Tiene que ser mayor que 0")
@@ -46,7 +50,7 @@ function pedir_cantidad(nombre_producto: any, solo_enteros: any): number {
 }
 
 //  Hace el intercambio de un producto y muestra el resultado
-function hacer_intercambio(nombre_producto: any, lena_por_unidad: number, solo_enteros: any) {
+function hacer_intercambio(nombre_producto: string, lena_por_unidad: number, solo_enteros: boolean) {
     let lena: number;
     let cantidad = pedir_cantidad(nombre_producto, solo_enteros)
     if (cantidad > 0) {
@@ -56,3 +60,64 @@ function hacer_intercambio(nombre_producto: any, lena_por_unidad: number, solo_e
     
 }
 
+//  Bucle del mercado: se repite hasta que el usuario elige salir
+function ejecutar_mercado() {
+    let opcion: number;
+    let salir = false
+    while (!salir) {
+        opcion = mostrar_menu()
+        if (opcion == 1) {
+            hacer_intercambio("gallinas", LENA_GALLINA, true)
+        } else if (opcion == 2) {
+            hacer_intercambio("kg patatas", LENA_PATATA, false)
+        } else if (opcion == 3) {
+            hacer_intercambio("cabras", LENA_CABRA, true)
+        } else if (opcion == 4) {
+            hacer_intercambio("huevos", LENA_HUEVO, true)
+        } else if (opcion == 5) {
+            hacer_intercambio("caballos", LENA_CABALLO, true)
+        } else if (opcion == 0) {
+            salir = true
+        } else {
+            game.splash("Opcion no valida", "Elige de 0 a 5")
+        }
+        
+    }
+    game.splash("Adios!", "Gracias por venir")
+    game.over(true)
+}
+
+//  Crea el carrito que maneja el jugador
+function crear_carrito() {
+    let carrito = sprites.create(sprites.vehicle.carRedRight, SpriteKind.Player)
+    carrito.setPosition(20, 60)
+    controller.moveSprite(carrito)
+    carrito.setStayInScreen(true)
+}
+
+//  Crea un arbol de lena en un sitio al azar
+function crear_tronco() {
+    let tronco = sprites.create(sprites.castle.treePine, SpriteKind.Food)
+    tronco.setPosition(randint(10, 110), randint(10, 110))
+}
+
+//  Crea la tienda del pueblo en la esquina de abajo a la derecha
+function crear_tienda() {
+    let tienda = sprites.create(sprites.castle.houseRed, SpriteKind.Tienda)
+    tienda.setPosition(136, 96)
+    tienda.sayText("Tienda")
+}
+
+//  Prepara la pantalla y los personajes del juego
+function iniciar_juego() {
+    scene.setBackgroundColor(7)
+    game.setDialogTextColor(6)
+    game.splash("El conversor rural", "Recoge lena y ve a la tienda")
+    crear_carrito()
+    crear_tienda()
+    for (let i = 0; i < 5; i++) {
+        crear_tronco()
+    }
+}
+
+iniciar_juego()
