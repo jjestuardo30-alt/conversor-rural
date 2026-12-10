@@ -36,3 +36,12 @@ def pedir_cantidad(nombre_producto, solo_enteros):
         return -1
     return cantidad
 
+
+
+# Hace el intercambio de un producto y muestra el resultado
+def hacer_intercambio(nombre_producto, lena_por_unidad, solo_enteros):
+    cantidad = pedir_cantidad(nombre_producto, solo_enteros)
+    if cantidad > 0:
+        lena = calcular_lena(cantidad, lena_por_unidad)
+        game.splash(str(cantidad) + " " + nombre_producto, "= " + str(lena) + " kg de lena")
+

@@ -45,3 +45,14 @@ function pedir_cantidad(nombre_producto: any, solo_enteros: any): number {
     return cantidad
 }
 
+//  Hace el intercambio de un producto y muestra el resultado
+function hacer_intercambio(nombre_producto: any, lena_por_unidad: number, solo_enteros: any) {
+    let lena: number;
+    let cantidad = pedir_cantidad(nombre_producto, solo_enteros)
+    if (cantidad > 0) {
+        lena = calcular_lena(cantidad, lena_por_unidad)
+        game.splash("" + cantidad + " " + nombre_producto, "= " + ("" + lena) + " kg de lena")
+    }
+    
+}
+
